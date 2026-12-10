@@ -1,7 +1,12 @@
+import com.vanniktech.maven.publish.JavaLibrary
+import com.vanniktech.maven.publish.JavadocJar
+import com.vanniktech.maven.publish.SourcesJar
+
 plugins {
     id("net.fabricmc.fabric-loom") version "1.19-SNAPSHOT"
     id("xyz.jpenilla.resource-factory-fabric-convention") version "1.5.0"
-    `maven-publish`
+    id("com.vanniktech.maven.publish") version "0.37.0"
+    id("dev.yumi.gradle.licenser") version "4.0.0"
 }
 
 group = "vistack"
@@ -21,7 +26,6 @@ dependencies {
 
 java {
     toolchain.languageVersion.set(JavaLanguageVersion.of(25))
-    withSourcesJar()
     withJavadocJar()
 }
 fabricModJson {
@@ -34,9 +38,56 @@ fabricModJson {
     depends("fabricloader", ">=0.20.1")
     depends("java", ">=25")
 }
-tasks.jar { from("LICENSE") }
+tasks.withType<Jar>().configureEach { from(rootProject.file("LICENSE")) }
 tasks.javadoc { include("**/api/**") }
-publishing.publications.create<MavenPublication>("library") { from(components["java"]) }
+license {
+    rule(file("LICENSE_HEADER"))
+    include("**/*.java")
+}
+publishing {
+    repositories {
+        maven {
+            name = "GitHubPackages"
+            url = uri("https://maven.pkg.github.com/toxicity188/vistack")
+            credentials {
+                username = providers.environmentVariable("GITHUB_ACTOR").orNull
+                password = providers.environmentVariable("PACKAGES_API_TOKEN").orNull
+            }
+        }
+    }
+}
+
+mavenPublishing {
+    coordinates("io.github.toxicity188.vistack", project.name, project.version.toString())
+    publishToMavenCentral()
+    if (providers.gradleProperty("signingInMemoryKey").isPresent) signAllPublications()
+    configure(JavaLibrary(JavadocJar.None(), SourcesJar.Sources()))
+
+    pom {
+        name.set("vistack")
+        description.set("A server-side Fabric API for per-player entity visibility.")
+        inceptionYear.set("2026")
+        url.set("https://github.com/toxicity188/vistack")
+        licenses {
+            license {
+                name.set("MIT License")
+                url.set("https://opensource.org/license/mit")
+            }
+        }
+        developers {
+            developer {
+                id.set("toxicity188")
+                name.set("toxicity188")
+                url.set("https://github.com/toxicity188")
+            }
+        }
+        scm {
+            url.set("https://github.com/toxicity188/vistack")
+            connection.set("scm:git:https://github.com/toxicity188/vistack.git")
+            developerConnection.set("scm:git:ssh://git@github.com/toxicity188/vistack.git")
+        }
+    }
+}
 
 tasks.test {
     useJUnitPlatform()

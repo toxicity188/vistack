@@ -1,3 +1,10 @@
+/*
+ * This source file is part of vistack.
+ * Copyright (c) 2026 toxicity188
+ * Licensed under the MIT License.
+ * See LICENSE file for the full license text.
+ */
+
 package io.github.toxicity188.entityvisibility.api;
 
 import io.github.toxicity188.entityvisibility.impl.VisibilityHandle;
@@ -18,12 +25,14 @@ import net.minecraft.world.entity.Entity;
  * visibility.hide(viewer, target);
  * visibility.show(viewer, target);
  * }</pre>
+ * @since 1.0.0
  */
 public interface EntityVisibility {
     /** Returns a handle sharing ownership with handles for the same identifier.
      * @param modId stable, nonblank identifier
      * @return owner handle
      * @throws IllegalArgumentException for a blank identifier
+     * @since 1.0.0
      */
     static EntityVisibility of(String modId) { return new VisibilityHandle(modId); }
 
@@ -31,6 +40,7 @@ public interface EntityVisibility {
      * @param player viewer
      * @param entity target
      * @return true if this owner added a request
+     * @since 1.0.0
      */
     boolean hide(ServerPlayer player, Entity entity);
 
@@ -38,6 +48,7 @@ public interface EntityVisibility {
      * @param player viewer
      * @param entity target
      * @return true if this owner removed a request
+     * @since 1.0.0
      */
     boolean show(ServerPlayer player, Entity entity);
 
@@ -45,6 +56,7 @@ public interface EntityVisibility {
      * @param player viewer
      * @param entity target
      * @return true if this owner hides the target
+     * @since 1.0.0
      */
     boolean isHidden(ServerPlayer player, Entity entity);
 
@@ -52,6 +64,7 @@ public interface EntityVisibility {
      * @param player viewer
      * @param entity target
      * @return true if all owners permit visibility, independent of actual pairing
+     * @since 1.0.0
      */
     static boolean canSee(ServerPlayer player, Entity entity) {
         var state = VisibilityHandle.checked(player, entity);
