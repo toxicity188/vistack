@@ -3,7 +3,7 @@ import com.vanniktech.maven.publish.JavadocJar
 import com.vanniktech.maven.publish.SourcesJar
 
 plugins {
-    id("net.fabricmc.fabric-loom") version "1.19-SNAPSHOT"
+    id("net.fabricmc.fabric-loom") version "1.19.7"
     id("xyz.jpenilla.resource-factory-fabric-convention") version "1.5.0"
     id("com.vanniktech.maven.publish") version "0.37.0"
     id("dev.yumi.gradle.licenser") version "4.0.0"
@@ -17,7 +17,7 @@ repositories {
 }
 
 dependencies {
-    minecraft("com.mojang:minecraft:26.3")
+    minecraft("com.mojang:minecraft:26.4")
     implementation("net.fabricmc:fabric-loader:0.20.1")
     testImplementation(platform("org.junit:junit-bom:6.1.3"))
     testImplementation("org.junit.jupiter:junit-jupiter")
@@ -34,7 +34,7 @@ fabricModJson {
     environment = xyz.jpenilla.resourcefactory.fabric.Environment.SERVER
     mitLicense()
     mixin("entityvisibility.mixins.json")
-    depends("minecraft", "26.3")
+    depends("minecraft", "26.4")
     depends("fabricloader", ">=0.20.1")
     depends("java", ">=25")
 }
@@ -116,11 +116,11 @@ sourceSets.named("gametest") {
 loom.runs.create("manualServer") {
     server()
     sourceSet.set("gametest")
-    runDirectory.set(layout.projectDirectory.dir("run/manual-server"))
+    runDirectory.set(layout.projectDirectory.dir("run/manual-server-26.4"))
     programArguments.add("nogui")
 }
 tasks.named("runManualServer") {
-    val settings = layout.projectDirectory.file("run/manual-server/server.properties")
+    val settings = layout.projectDirectory.file("run/manual-server-26.4/server.properties")
     doFirst {
         val file = settings.asFile
         if (!file.exists()) {
@@ -130,7 +130,7 @@ tasks.named("runManualServer") {
     }
 }
 dependencies {
-    "gametestImplementation"("net.fabricmc.fabric-api:fabric-api:0.169.0+26.3")
+    "gametestImplementation"("net.fabricmc.fabric-api:fabric-api:0.169.3+26.4")
     providers.gradleProperty("compatDirectory").orNull?.let {
         "gametestRuntimeOnly"(fileTree(it) { include("*.jar") })
     }

@@ -10,6 +10,7 @@ package io.github.toxicity188.entityvisibility;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.minecraft.client.gui.screens.ConnectScreen;
+import net.minecraft.server.permissions.Permissions;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.multiplayer.resolver.ServerAddress;
@@ -19,7 +20,7 @@ import java.util.UUID;
 
 import static java.util.Objects.requireNonNull;
 
-// The Fabric client GameTest API is experimental in 26.3.
+// The Fabric client GameTest API is experimental in 26.4.
 @SuppressWarnings("UnstableApiUsage")
 public final class VisibilityClientTest implements FabricClientGameTest {
     @Override
@@ -28,7 +29,7 @@ public final class VisibilityClientTest implements FabricClientGameTest {
         context.runOnClient(client -> ConnectScreen.startConnecting(new TitleScreen(), client,
                 ServerAddress.parseString(address), new ServerData("vistack", address, ServerData.Type.OTHER), false, null));
         context.waitFor(client -> client.player != null && client.level != null, 1200);
-        context.waitFor(client -> client.player != null && client.player.connection.getCommands().getRoot().getChild("vistack") != null, 1200);
+        context.waitFor(client -> client.player != null && client.player.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER), 1200);
         String tag = "vistack_" + UUID.randomUUID().toString().replace("-", "");
         String selector = "@e[tag=" + tag + ",limit=1]";
         context.runOnClient(client -> requireNonNull(client.player, "Disconnected test client").connection.sendCommand(

@@ -2,7 +2,7 @@
 
 ## 0. 목표와 적용 범위
 
-이 지침은 저장소 전체에 적용한다. 이 프로젝트는 Minecraft 26.3을 대상으로 하는 독립적인 서버사이드 Fabric 모드이며, Bukkit의 `hideEntity`, `showEntity`, `canSee`에 대응하는 플레이어별 실제 엔티티 가시성 API를 제공한다. BetterModel에서 사용하는 ArmorStand 및 Interaction 엔티티가 대표적인 소비 사례이나 BetterModel에 의존하지 않는다.
+이 지침은 저장소 전체에 적용한다. 이 프로젝트는 Minecraft 26.4을 대상으로 하는 독립적인 서버사이드 Fabric 모드이며, Bukkit의 `hideEntity`, `showEntity`, `canSee`에 대응하는 플레이어별 실제 엔티티 가시성 API를 제공한다. BetterModel에서 사용하는 ArmorStand 및 Interaction 엔티티가 대표적인 소비 사례이나 BetterModel에 의존하지 않는다.
 
 핵심 목표는 바닐라 엔티티 트래킹을 유지하면서 여러 모드의 숨김 요청을 합성하고, 서버 최적화 모드가 변경한 트래킹 흐름과 호환되는 것이다. 코드량보다 계약의 정확성, 최소 침습성, 재현 가능한 검증을 우선한다.
 
@@ -10,8 +10,8 @@
 
 ## 1. 기술 스택과 의존성
 
-- Minecraft **26.3**, Java toolchain 및 release **25**, Fabric Loader, Fabric Loom, Gradle Kotlin DSL을 사용한다.
-- Mojang 이름을 사용하는 26.3 개발 환경을 기준으로 한다. 실제 Loom 및 Loader 버전, 플러그인 ID, 저장소, 매핑/비난독화 설정은 대상 버전의 공식 문서와 동작하는 예제로 확인한다. 이전 버전의 Loom 설정을 그대로 복사하지 않는다.
+- Minecraft **26.4**, Java toolchain 및 release **25**, Fabric Loader, Fabric Loom, Gradle Kotlin DSL을 사용한다.
+- Mojang 이름을 사용하는 26.4 개발 환경을 기준으로 한다. 실제 Loom 및 Loader 버전, 플러그인 ID, 저장소, 매핑/비난독화 설정은 대상 버전의 공식 문서와 동작하는 예제로 확인한다. 이전 버전의 Loom 설정을 그대로 복사하지 않는다.
 - Java 단일 모듈을 기본으로 한다. Kotlin 런타임이나 별도 API 아티팩트는 필요성이 입증되기 전 추가하지 않는다.
 - 런타임 의존성은 최소화한다. Fabric API는 기존 기능을 대체하는 데 실질적으로 필요할 때 필요한 모듈만 사용한다. MixinExtras 사용 시 대상 Loader의 제공 범위와 배포 설정을 확인한다.
 - Polymer Core, Polymer Virtual Entity, BetterModel, VMP, Moonrise, Lithium, C2ME, ServerCore를 필수 의존성으로 도입하지 않는다. 테스트용 또는 입증된 선택적 호환 연동만 허용한다.
@@ -63,12 +63,12 @@ mixin/TrackedEntityMixin.java
 Paper `ver/26.3`의 `CraftPlayer#hideEntity`, `showEntity`, `unregisterEntity`, `trackAndShowEntity` 및 ChunkMap 패치가 참고 모델이다. 해당 소스의 저작권과 라이선스를 준수하며 구현을 그대로 복제하지 않는다.
 
 - `ChunkMap.TrackedEntity#updatePlayer(ServerPlayer)`에서 `Entity#broadcastToPlayer(ServerPlayer)`의 호출 결과에 API 가시성 조건을 AND하는 방식을 우선한다. `@ModifyExpressionValue` 등 다른 Mixin과 합성 가능한 주입을 검토한다.
-- `Entity#broadcastToPlayer` 선언부만 패치하면 하위 클래스 override를 놓칠 수 있다. 실제 26.3 소스/바이트코드로 호출 지점과 descriptor를 확인한다.
+- `Entity#broadcastToPlayer` 선언부만 패치하면 하위 클래스 override를 놓칠 수 있다. 실제 26.4 소스/바이트코드로 호출 지점과 descriptor를 확인한다.
 - 기존 false 결과를 true로 바꾸지 않는다. 거리, 청크 상태, spectator, 타 모드 가시성 조건과 최적화된 후보 선정은 그대로 유지한다.
 - 최초 숨김 요청은 현재 트래커를 찾아 `removePlayer`로 unpair한다. 마지막 요청 해제는 안전 조건을 확인하고 `updatePlayer`로 재평가한다. 중복 remove/update를 피한다.
 - `seenBy`를 직접 수정하지 않고 `ServerEntity`의 pairing 로직을 우회하지 않는다. 직접 스폰/제거/메타데이터 패킷을 생성하지 않는다.
 - 트래커 조회는 대상 엔티티의 현재 ServerLevel을 기준으로 하며, 플레이어의 월드와 동일한지, 엔티티 및 연결이 유효한지, 조회된 트래커가 현재 엔티티의 것인지 확인한다. 이전 tick의 트래커 참조를 캐시하지 않는다.
-- 비공개 중첩 클래스 및 필드 접근에는 26.3에서 실제 지원하는 Access Widener/Class Tweaker 또는 좁은 Accessor/Invoker를 사용한다. 기존 transitive widening을 먼저 확인한다. 접근 해제 범위는 필요한 멤버에 한정하고 배포 JAR 메타데이터에 등록한다.
+- 비공개 중첩 클래스 및 필드 접근에는 26.4에서 실제 지원하는 Access Widener/Class Tweaker 또는 좁은 Accessor/Invoker를 사용한다. 기존 transitive widening을 먼저 확인한다. 접근 해제 범위는 필요한 멤버에 한정하고 배포 JAR 메타데이터에 등록한다.
 - `@Overwrite`, 넓은 Redirect, 순서 의존적 ordinal, 로컬 변수 구조 의존, Mixin priority 경쟁, 전역 tick/packet interception은 구체적 필요 없이는 사용하지 않는다. 핵심 주입이 실패한 경우 조용히 기능을 무력화하지 않는다.
 - `show`는 강제 스폰이 아니다. 범위 밖이나 아직 수신하지 않은 청크의 대상은 표시하지 않으며 트래킹이 허용될 때 정상 pairing되어야 한다.
 - 재트래킹 요청이 다른 모드의 내부 iteration 중 호출될 가능성을 검토한다. reentrancy 및 컬렉션 변경 중 예외를 테스트하고, 필요한 경우에만 안전한 시점에 갱신을 예약한다.
@@ -83,7 +83,7 @@ Paper `ver/26.3`의 `CraftPlayer#hideEntity`, `showEntity`, `unregisterEntity`, 
 
 - 청크 추적 조건을 true로 대체하는 Redirect가 존재한다. 모드 내부 후보 선정 경로의 전제를 무시하고 `updatePlayer`를 호출할 경우 조기 pairing 또는 내부 후보 인덱스 불일치가 발생할 수 있다.
 - 장기 엔티티의 트래킹 갱신은 플레이어/엔티티 위치 변경에 의해 제한될 수 있다. 다음 틱에 알아서 복구된다고 가정하지 않는다. staging 경로와 area map 경로를 모두 검증한다.
-- 강제 show 전에 실제 청크 수신/추적 조건을 확인한다. `ChunkMap#isChunkTracked`의 실제 26.3 계약을 확인하고, 필요하다면 VMP의 후보 선정 및 캐시 전제를 추가로 확인한다. 청크 검사 하나만으로 모든 전제가 만족된다고 단정하지 않는다.
+- 강제 show 전에 실제 청크 수신/추적 조건을 확인한다. `ChunkMap#isChunkTracked`의 실제 26.4 계약을 확인하고, 필요하다면 VMP의 후보 선정 및 캐시 전제를 추가로 확인한다. 청크 검사 하나만으로 모든 전제가 만족된다고 단정하지 않는다.
 - 청크가 아직 준비되지 않았으면 강제 pairing하지 않는다. 청크 준비 이후 정지 상태에서도 재평가가 보장되는지 테스트한다. 필요할 때만 bounded pending refresh 또는 좁은 호환 hook을 도입한다. pending은 요청 재등록, 연결 종료, 영구 제거, 차원 변경, 서버 종료 시 안전하게 취소/재평가한다. 매 tick 모든 플레이어×엔티티를 순회하지 않는다.
 - 후보 인덱스에 없는 대상에 대한 임의의 updatePlayer 호출이 이후 unpair를 놓치게 하는지도 검증한다. 실제 문제가 확인되면 VMP가 제공하는 정상 경로 또는 최소 호환 hook을 사용한다.
 
@@ -95,7 +95,7 @@ Paper `ver/26.3`의 `CraftPlayer#hideEntity`, `showEntity`, `unregisterEntity`, 
 
 - Lithium: `mc26.3-0.26.5`의 tracker allocation Mixin에서 seenBy 구현 변경을 확인했다. 컬렉션의 구체 타입이나 iterator 구현을 가정하지 않는다.
 - C2ME: `dev/26.3.0`의 chunk-system rewrite, scheduling 및 No-Tick View Distance 경로를 조사한다. 월드 접근과 트래킹 변경은 올바른 서버 스레드에서만 수행한다. 청크 로드 완료와 클라이언트 전송 여부를 구분한다.
-- ServerCore: 동적 view/simulation distance 변경과 chunk tick 조건을 확인한다. 사전 조사한 main 브랜치는 정확한 26.3 릴리스와 다시 대조한다.
+- ServerCore: 동적 view/simulation distance 변경과 chunk tick 조건을 확인한다. 사전 조사한 main 브랜치는 정확한 26.4 릴리스와 다시 대조한다.
 - Polymer Core: `0.18.8+26.3`의 synchronizer 및 pairing hook을 참고한다. 기존 패킷 전송 조건을 보존하고 Polymer API를 필수로 도입하지 않는다.
 - VMP와 Moonrise 등 중복 최적화 모드는 자체적으로 지원되는 조합에서만 복합 테스트한다. 모드 간 기존 비호환을 본 프로젝트의 호환성 실패와 구분한다.
 
@@ -103,7 +103,7 @@ Paper `ver/26.3`의 `CraftPlayer#hideEntity`, `showEntity`, `unregisterEntity`, 
 
 ## 6. 탑승 및 패킷 의미
 
-- 바닐라 pairing은 스폰, 메타데이터, 속성, 장비 및 탑승 관계 동기화를 담당한다. 실제 26.3 구현을 확인한다.
+- 바닐라 pairing은 스폰, 메타데이터, 속성, 장비 및 탑승 관계 동기화를 담당한다. 실제 26.4 구현을 확인한다.
 - API는 단일 엔티티를 다루며 Passenger 또는 Vehicle 전체에 숨김을 자동 전파하지 않는다.
 - BetterModel 사례에서는 숨김 시 Interaction → ArmorStand, 표시 시 ArmorStand → Interaction 순서를 권장한다. 실제 Bukkit 구현과 비교해 동작을 확인하며 이 순서로 모든 클라이언트 상태가 복원된다고 가정하지 않는다.
 - 대상 플레이어가 해당 차량의 탑승자인 경우와 제3자가 관찰하는 경우를 별도로 테스트한다. 서버 탑승 관계를 임의로 변경하거나 별도 Passenger 패킷 전송을 추가하지 않는다. 불가피한 보완이 입증되면 그 범위와 계약을 문서화한다.

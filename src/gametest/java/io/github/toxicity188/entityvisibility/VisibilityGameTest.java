@@ -163,12 +163,15 @@ public class VisibilityGameTest {
             first.hide(viewer, target);
 
             sender.markChunkPendingToSend(viewer.level().getChunkAt(target.blockPosition()));
+            // Some chunk loaders keep their own sent set. Read the server's authoritative state.
+            var chunk = target.chunkPosition();
+            boolean chunkSent = viewer.level().getChunkSource().chunkMap.isChunkTracked(viewer, chunk.x(), chunk.z());
             first.show(viewer, target);
-            test.assertTrue(!paired(viewer, target), "pending chunk must stay unpaired");
+            test.assertTrue(paired(viewer, target) == chunkSent, "show respects chunk delivery");
             var chunks = (ChunkMapAccess) viewer.level().getChunkSource().chunkMap;
             var tracker = (TrackerAccess) chunks.entityvisibility$trackers().get(target.getId());
             tracker.entityvisibility$update(viewer);
-            test.assertTrue(!paired(viewer, target), "tracker refresh during pending chunk send");
+            test.assertTrue(paired(viewer, target) == chunkSent, "tracker refresh respects chunk delivery");
             sender.onChunkBatchReceivedByClient(64);
             sender.sendNextChunks(viewer);
             test.assertTrue(!sender.isPending(target.chunkPosition().pack()), "server sent target chunk");

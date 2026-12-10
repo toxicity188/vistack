@@ -4,7 +4,7 @@ vistack is a server-side Fabric library that lets mods hide real Minecraft entit
 
 ## Installation
 
-Use Minecraft **26.3**, Java **25**, and Fabric Loader **0.20.1** or later. Place `vistack-1.0.0.jar` in the dedicated server's `mods/` directory. The Fabric mod ID is `entityvisibility`.
+Use Minecraft **26.4**, Java **25**, and Fabric Loader **0.20.1** or later. Place `vistack-1.0.0.jar` in the dedicated server's `mods/` directory. The Fabric mod ID is `entityvisibility`.
 
 To compile another mod against a local build, run `./gradlew publishToMavenLocal` in this repository and add the following to the consumer's `build.gradle.kts`:
 
@@ -56,8 +56,8 @@ With JDK 25, run `./gradlew build javadoc` (use `gradlew.bat` on Windows). The s
 
 To try the API in game:
 
-1. Run `./gradlew runManualServer --console=plain`. On first launch, review the Minecraft EULA and set `eula=true` in `run/manual-server/eula.txt` if you agree, then restart the server.
-2. Join `127.0.0.1:25566` from a Minecraft 26.3 client. In the server console, run `op @a[name=Player0,limit=1]`, substituting the connected player's name.
+1. Run `./gradlew runManualServer --console=plain`. On first launch, review the Minecraft EULA and set `eula=true` in `run/manual-server-26.4/eula.txt` if you agree, then restart the server.
+2. Join `127.0.0.1:25566` from a Minecraft 26.4 client. In the server console, run `op @a[name=Player0,limit=1]`, substituting the connected player's name.
 3. Run the following commands in chat. Repeat the second command to show the same stand again. Replace `@s` with another connected player's name to test that viewer independently.
 
 ```mcfunction
@@ -79,8 +79,18 @@ Repeat the same player movement and entity counts in two runs, first with no hid
 
 ## Compatibility
 
-Server tracking tests passed with VMP (staging on and off), Lithium, VMP with Lithium, C2ME, ServerCore, and Polymer on Minecraft 26.3. BetterModel 3.9.0 loaded alongside vistack; its own hitbox integration remains unverified.
+On Minecraft 26.4, all four server GameTests passed on Fabric Loader 0.20.1 with Fabric API 0.169.3+26.4 and with each of the following mods installed individually:
 
-Moonrise Fabric `1.2.3+67ddf0d` passed initial chunk entry and hide/show. One of four tests failed when it forced a pending chunk through the vanilla sender. Moonrise tracks sent chunks in its own loader, so that test does not establish behavior for a long-lived target awaiting a Moonrise chunk send.
+| Mod | Tested Fabric build |
+| --- | --- |
+| Lithium | 0.27.0+mc26.4 |
+| C2ME | 0.4.2-alpha.0.159+26.4 |
+| ServerCore | 1.6.0+26.4 |
+| Polymer | 0.19.0+26.4-rc-1 (tested on final 26.4) |
+| Moonrise | 1.3.0-beta.1+78ac3f2 |
+
+The tests check visibility against the server's chunk delivery state. Moonrise maintains its own sent set, so marking a chunk pending in the vanilla sender does not make it unsent in Moonrise. A separate first-entry test exercises show before actual chunk delivery. The client toggle test passed against a dedicated server without optimization mods.
+
+VMP and VMP with Lithium were skipped because no 26.4 Fabric build was found. BetterModel's 26.4 branch compiled at commit `ba0d5f96adc4528dfeab882f2060618c1effc98a`, but its command initialization failed on the missing Minecraft class `SharedSuggestionProvider` before GameTests could start.
 
 [MIT License](LICENSE)
