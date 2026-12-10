@@ -1,0 +1,32 @@
+package io.github.toxicity188.entityvisibility;
+
+import io.github.toxicity188.entityvisibility.api.EntityVisibility;
+import net.fabricmc.api.DedicatedServerModInitializer;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.network.chat.Component;
+
+public final class VisibilityCommands implements DedicatedServerModInitializer {
+    private static final EntityVisibility OWNER = EntityVisibility.of("entityvisibility_test");
+
+    @Override
+    public void onInitializeServer() {
+        CommandRegistrationCallback.EVENT.register((dispatcher, _, _) ->
+                dispatcher.register(Commands.literal("vistack")
+                        .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                        .then(Commands.literal("toggle")
+                                .then(Commands.argument("viewer", EntityArgument.player())
+                                        .then(Commands.argument("target", EntityArgument.entity()).executes(context -> {
+                                            var viewer = EntityArgument.getPlayer(context, "viewer");
+                                            var target = EntityArgument.getEntity(context, "target");
+                                            boolean changed = OWNER.isHidden(viewer, target)
+                                                    ? OWNER.show(viewer, target) : OWNER.hide(viewer, target);
+                                            boolean allowed = EntityVisibility.canSee(viewer, target);
+                                            context.getSource().sendSuccess(() -> Component.literal(
+                                                    viewer.getScoreboardName() + " / " + target.getUUID()
+                                                    + " changed=" + changed + " canSee=" + allowed), false);
+                                            return changed ? 1 : 0;
+                                        }))))));
+    }
+}
