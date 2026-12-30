@@ -17,7 +17,7 @@ repositories {
 }
 
 dependencies {
-    minecraft("com.mojang:minecraft:26.4")
+    minecraft("com.mojang:minecraft:26.4.1")
     implementation("net.fabricmc:fabric-loader:0.20.1")
     testImplementation(platform("org.junit:junit-bom:6.1.3"))
     testImplementation("org.junit.jupiter:junit-jupiter")
@@ -34,7 +34,7 @@ fabricModJson {
     environment = xyz.jpenilla.resourcefactory.fabric.Environment.SERVER
     mitLicense()
     mixin("entityvisibility.mixins.json")
-    depends("minecraft", "26.4")
+    depends("minecraft", ">=26.4 <26.5-")
     depends("fabricloader", ">=0.20.1")
     depends("java", ">=25")
 }
@@ -130,7 +130,7 @@ tasks.named("runManualServer") {
     }
 }
 dependencies {
-    "gametestImplementation"("net.fabricmc.fabric-api:fabric-api:0.169.3+26.4")
+    "gametestImplementation"("net.fabricmc.fabric-api:fabric-api:0.170.1+26.4.1")
     providers.gradleProperty("compatDirectory").orNull?.let {
         "gametestRuntimeOnly"(fileTree(it) { include("*.jar") })
     }

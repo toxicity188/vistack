@@ -4,7 +4,7 @@ vistack is a server-side Fabric library that lets mods hide real Minecraft entit
 
 ## Installation
 
-Use Minecraft **26.4**, Java **25**, and Fabric Loader **0.20.1** or later. Place `vistack-1.0.0.jar` in the dedicated server's `mods/` directory. The Fabric mod ID is `entityvisibility`.
+vistack targets Minecraft **26.4.1** and supports the **26.4** release line starting with **26.4**. Use Java **25** and Fabric Loader **0.20.1** or later. Place `vistack-1.1.0.jar` in the dedicated server's `mods/` directory. The Fabric mod ID is `entityvisibility`.
 
 To compile another mod against a local build, run `./gradlew publishToMavenLocal` in this repository and add the following to the consumer's `build.gradle.kts`:
 
@@ -12,7 +12,7 @@ To compile another mod against a local build, run `./gradlew publishToMavenLocal
 repositories { mavenLocal() }
 
 dependencies {
-    implementation("io.github.toxicity188.vistack:vistack:1.0.0")
+    implementation("io.github.toxicity188.vistack:vistack:1.1.0")
 }
 ```
 
@@ -52,12 +52,12 @@ VISIBILITY.show(viewer, interaction);
 
 ## Build and test
 
-With JDK 25, run `./gradlew build javadoc` (use `gradlew.bat` on Windows). The server JAR is written to `build/libs/vistack-1.0.0.jar`. Run `./gradlew runGameTest` for the server tracking tests.
+With JDK 25, run `./gradlew build javadoc` (use `gradlew.bat` on Windows). The server JAR is written to `build/libs/vistack-1.1.0.jar`. Run `./gradlew runGameTest` for the server tracking tests.
 
 To try the API in game:
 
 1. Run `./gradlew runManualServer --console=plain`. On first launch, review the Minecraft EULA and set `eula=true` in `run/manual-server-26.4/eula.txt` if you agree, then restart the server.
-2. Join `127.0.0.1:25566` from a Minecraft 26.4 client. In the server console, run `op @a[name=Player0,limit=1]`, substituting the connected player's name.
+2. Join `127.0.0.1:25566` from a Minecraft 26.4.1 client. In the server console, run `op @a[name=Player0,limit=1]`, substituting the connected player's name.
 3. Run the following commands in chat. Repeat the second command to show the same stand again. Replace `@s` with another connected player's name to test that viewer independently.
 
 ```mcfunction
@@ -78,6 +78,8 @@ jcmd <server-pid> JFR.start name=vistack settings=profile duration=60s filename=
 Repeat the same player movement and entity counts in two runs, first with no hide requests and then with the expected hide/show workload. Compare server-thread CPU samples and allocation samples in JDK Mission Control. The regression suite checks ownership across 48 viewers and 512 target UUIDs. CPU, allocation rate, and tick latency have no published benchmark.
 
 ## Compatibility
+
+On Minecraft 26.4.1, all four server GameTests passed with Fabric Loader 0.20.1 and Fabric API 0.170.1+26.4.1.
 
 On Minecraft 26.4, all four server GameTests passed on Fabric Loader 0.20.1 with Fabric API 0.169.3+26.4 and with each of the following mods installed individually:
 

@@ -1,6 +1,6 @@
 # projectmem - vistack
 
-_Last updated: 2026-12-10_
+_Last updated: 2026-12-30_
 
 ## Project purpose
 Minecraft 26.3 전용 Fabric 서버 라이브러리다. 서버 모드가 특정 플레이어에게 실제 엔티티를 숨길 때 사용한다. Java 25, Fabric Loader 0.20.1, Loom 1.19.7, Gradle Wrapper 9.9.3으로 검증했다. Mojang 이름을 그대로 사용한다. Fabric API는 서버…
@@ -12,7 +12,7 @@ Minecraft 26.3 전용 Fabric 서버 라이브러리다. 서버 모드가 특정 
 - [DONE] #0001 A last show while the chunk was pending left a stationary target unpaired on Fabric and VMP at tick 240. [src/gametest/java/io/github/toxicity188/entityvisibility/VisibilityGameTest.java] (fixed)
 
 ## Decisions
-- No decisions logged yet.
+- Compile against Minecraft 26.4.1 and retain 26.4 as the minimum within the 26.4 release line. [build.gradle.kts:20]
 
 ## Notes
 - Manual test uses runManualServer on 127.0.0.1:25566. Grant op to the connected offline profile with op @a[name=Player0,limit=1]. -PtestClient runClientGameTest verified ArmorStand removal and restoration in the actual client world.
@@ -20,20 +20,12 @@ Minecraft 26.3 전용 Fabric 서버 라이브러리다. 서버 모드가 특정 
 - New feature: feat: update to 26.4 [src/gametest/java/io/github/toxicity188/entityvisibility/VisibilityClientTest.java]
 
 ## Key files
-- `PlayerChunkSender.sendChunk`
-- `0.20.1`
-- `beta.7.238`
-- `1.2.3`
-- `RegionizedPlayerChunkLoader.isChunkSent`
-- `127.0.0.1:25566`
-- `26.3`
-- `src/gametest/java/io/github/toxicity188/entityvisibility/VisibilityClientTest.java`
-- `AGENTS.md`
-- `README.md`
-- `build.gradle.kts`
-- `src/gametest/java/io/github/toxicity188/entityvisibility/VisibilityCommands.java`
 - `src/gametest/java/io/github/toxicity188/entityvisibility/VisibilityGameTest.java`
-- `26.4`
+- `build.gradle.kts`
+- `src/gametest/java/io/github/toxicity188/entityvisibility/VisibilityClientTest.java`
+- `src/gametest/java/io/github/toxicity188/entityvisibility/VisibilityCommands.java`
+- `README.md`
+- `AGENTS.md`
 
 ## Open questions
 - None logged yet.
