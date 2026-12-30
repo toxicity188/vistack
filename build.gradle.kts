@@ -3,7 +3,7 @@ import com.vanniktech.maven.publish.JavadocJar
 import com.vanniktech.maven.publish.SourcesJar
 
 plugins {
-    id("net.fabricmc.fabric-loom") version "1.19.7"
+    id("net.fabricmc.fabric-loom") version "1.20-SNAPSHOT"
     id("xyz.jpenilla.resource-factory-fabric-convention") version "1.5.0"
     id("com.vanniktech.maven.publish") version "0.37.0"
     id("dev.yumi.gradle.licenser") version "4.0.0"
