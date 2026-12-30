@@ -17,6 +17,7 @@ Minecraft 26.3 전용 Fabric 서버 라이브러리다. 서버 모드가 특정 
 ## Notes
 - Manual test uses runManualServer on 127.0.0.1:25566. Grant op to the connected offline profile with op @a[name=Player0,limit=1]. -PtestClient runClientGameTest verified ArmorStand removal and restoration in the actual client world.
 - IntelliJ inspections covered 16 Java and 2 Gradle Kotlin files. Minecraft owns entity level references; the 26.3 GameTest connection fixture requires the deprecated registered mock player helper. Loom runs use sourceSet, runDirectory and programArguments.
+- New feature: feat: update to 26.4 [src/gametest/java/io/github/toxicity188/entityvisibility/VisibilityClientTest.java]
 
 ## Key files
 - `PlayerChunkSender.sendChunk`
@@ -26,6 +27,13 @@ Minecraft 26.3 전용 Fabric 서버 라이브러리다. 서버 모드가 특정 
 - `RegionizedPlayerChunkLoader.isChunkSent`
 - `127.0.0.1:25566`
 - `26.3`
+- `src/gametest/java/io/github/toxicity188/entityvisibility/VisibilityClientTest.java`
+- `AGENTS.md`
+- `README.md`
+- `build.gradle.kts`
+- `src/gametest/java/io/github/toxicity188/entityvisibility/VisibilityCommands.java`
+- `src/gametest/java/io/github/toxicity188/entityvisibility/VisibilityGameTest.java`
+- `26.4`
 
 ## Open questions
 - None logged yet.
