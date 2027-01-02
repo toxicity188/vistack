@@ -31,7 +31,6 @@ java {
 fabricModJson {
     id = "entityvisibility"
     name = project.name
-    environment = xyz.jpenilla.resourcefactory.fabric.Environment.SERVER
     mitLicense()
     mixin("entityvisibility.mixins.json")
     depends("minecraft", ">=26.4 <26.5-")
